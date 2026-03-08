@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://d14rjqpcvcsqx"]
+
+[ext_resource type="Script" uid="uid://bfp21r5cuy36e" path="res://unused/detector.gd" id="1_yp8nx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mq0hu"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_teh8y"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yp8nx"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[node name="Area3D" type="Area3D" unique_id=515538165]
+script = ExtResource("1_yp8nx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1576710535]
+shape = SubResource("BoxShape3D_mq0hu")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1137820892]
+material_override = SubResource("StandardMaterial3D_teh8y")
+mesh = SubResource("BoxMesh_yp8nx")
+
+[node name="Timer" type="Timer" parent="." unique_id=1281846397]
+wait_time = 0.1
+one_shot = true
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
