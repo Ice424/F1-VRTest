@@ -1,13 +1,17 @@
 [gd_scene format=3 uid="uid://c1jerq018fm0h"]
 
 [ext_resource type="PackedScene" uid="uid://cggrjy2tkr32q" path="res://src/f_1_car.res" id="1_7u4s5"]
-[ext_resource type="Script" uid="uid://blgnpwx3tflys" path="res://scenes/car.gd" id="1_ys5ts"]
+[ext_resource type="Script" uid="uid://blgnpwx3tflys" path="res://scripts/car.gd" id="1_ys5ts"]
+[ext_resource type="PackedScene" uid="uid://cd3j8crvbdqgg" path="res://src/CognitionCar2.res" id="3_qn377"]
 
 [node name="SpatialAnchor" type="Node3D" unique_id=366466929]
 script = ExtResource("1_ys5ts")
 
-[node name="f1car" parent="." unique_id=1020796039 instance=ExtResource("1_7u4s5")]
+[node name="f1carFlow" parent="." unique_id=1020796039 instance=ExtResource("1_7u4s5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09448877)
+visible = false
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=267947804]
 billboard = 2
+
+[node name="f1car" parent="." unique_id=1586051736 instance=ExtResource("3_qn377")]

@@ -8,6 +8,7 @@ extends XROrigin3D
 @export var car_scene: PackedScene
 
 signal save_anchors
+signal selected_mesh(mesh_id:int)
 
 var car: Node3D
 var placement_stage = 0
@@ -23,7 +24,7 @@ func _process(_delta: float) -> void:
 	
 	if placement_stage == 1:
 		if not car:
-			_get_car()
+			connect_car()
 		else:
 			if grip_pressed:
 				car.global_position.y = RightCont.global_position.y 
@@ -32,7 +33,7 @@ func _process(_delta: float) -> void:
 			car.global_position.y += 0.1 * lx_rx.x
 	if placement_stage == 2:
 		if not car:
-			_get_car()
+			connect_car()
 		else:
 			car.global_rotation.y += lx_rx.y * 0.1
 			car.global_rotation.y += lx_rx.x * 0.1
@@ -41,23 +42,34 @@ func _process(_delta: float) -> void:
 func _on_right_cont_button_pressed(name: String) -> void:
 	if placement_stage == 0  and name == "trigger_click":
 		place_anchor(RightCont)
-	else:
-		_progress_stage(name)
-		
+	elif not _progress_stage(name) and name == "trigger_click":
+		if RightCont.current_selected:
+			selected_mesh.emit(RightCont.current_selected.get_instance_id())
+
 func _on_left_cont_button_pressed(name: String) -> void:
 	if placement_stage == 0  and name == "trigger_click":
 		place_anchor(LeftCont)
-	else:
-		_progress_stage(name)
+	elif not _progress_stage(name) and name == "trigger_click":
+		if LeftCont.current_selected:
+			selected_mesh.emit(LeftCont.current_selected.get_instance_id())
 		
 func _progress_stage(name):
 	if placement_stage == 1 and name == "trigger_click":
 		placement_stage = 2
 		label.text = "Use joysticks to adjust rotation"
+		return true
 	elif placement_stage == 2 and name == "trigger_click":
 		placement_stage = 3
 		label.text = ""
 		save_anchors.emit()
+		connect_car()
+		$LeftCont.hide()
+		$RightCont.hide()
+		$RightHand.hide()
+		$LeftHand.hide()
+		return true
+	else:
+		return false
 		
 func place_anchor(ray):
 	if placement_stage != 0:
@@ -65,10 +77,10 @@ func place_anchor(ray):
 		
 	if ray.is_colliding():
 		var transfrom = ray.point_mesh.global_transform
-		transfrom.basis = Basis()
+		transfrom.basis = Basis.IDENTITY
 		_create_car(transfrom)
-		placement_stage = 1
-		label.text = "Use joysticks to adjust height/scale or right grip"
+		placement_stage = 2
+		label.text = "Use joysticks to adjust rotation"
 		
 		
 
@@ -80,7 +92,12 @@ func _get_car():
 	for child in get_children():
 		if child is XRAnchor3D:
 			car = child.get_child(0)
-
+			
+func connect_car():
+	if car:
+		selected_mesh.connect(car.something_selected)
+	else:
+		_get_car()
 
 func _on_right_cont_input_vector_2_changed(name: String, value: Vector2) -> void:
 	if name == "primary":
