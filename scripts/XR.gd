@@ -17,12 +17,11 @@ var OpenXRMetaEnvironmentDepthExtension = OpenXRMetaEnvironmentDepthExtensionWra
 
 const SPATIAL_ANCHORS_FILE = "user://openxr_fb_spatial_anchors.json"
 
-
-# Called when the node enters the scene tree for the first time.
 func _ready():
-	var file := FileAccess.open(SPATIAL_ANCHORS_FILE, FileAccess.WRITE)
-	file.store_string("")
-	file.close()
+	if FileAccess.file_exists(SPATIAL_ANCHORS_FILE):
+		print("fileExists")
+		DirAccess.remove_absolute(SPATIAL_ANCHORS_FILE)
+		
 	xr_interface = XRServer.find_interface("OpenXR")
 	if xr_interface and xr_interface.is_initialized():
 		print("OpenXR instantiated successfully.")
@@ -50,7 +49,7 @@ func _ready():
 		xr_interface.set_motion_range(OpenXRInterface.HAND_LEFT, OpenXRInterface.HAND_MOTION_RANGE_CONFORM_TO_CONTROLLER)
 		xr_interface.set_motion_range(OpenXRInterface.HAND_RIGHT, OpenXRInterface.HAND_MOTION_RANGE_CONFORM_TO_CONTROLLER)
 		
-		switch_to_ar()
+		
 	else:
 		# We couldn't start OpenXR.
 		print("OpenXR not instantiated!")
@@ -77,6 +76,7 @@ func _on_openxr_session_begun() -> void:
 		for rate in available_rates:
 			if rate > new_rate and rate <= maximum_refresh_rate:
 				new_rate = rate
+	switch_to_ar()
 
 	# Did we find a better rate?
 	if current_refresh_rate != new_rate:
@@ -87,15 +87,8 @@ func _on_openxr_session_begun() -> void:
 	# Now match our physics rate
 	Engine.physics_ticks_per_second = current_refresh_rate
 	
-	load_spatial_anchors_from_file()
-	
-	var environment_depth = Engine.get_singleton("OpenXRMetaEnvironmentDepthExtensionWrapper")
-	if environment_depth:
-		print("Supports environment depth: ", environment_depth.is_environment_depth_supported())
-		print("Supports hand removal: ", environment_depth.is_hand_removal_supported())
-		if environment_depth.is_environment_depth_supported():
-			environment_depth.start_environment_depth()
-			print("Environment depth started: ", environment_depth.is_environment_depth_started())
+
+
 
 # Handle OpenXR visible state
 func _on_openxr_visible_state() -> void:
@@ -150,10 +143,6 @@ func switch_to_ar() -> bool:
 	get_viewport().transparent_bg = true
 	enviroment.background_mode = Environment.BG_CLEAR_COLOR
 	enviroment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	if OpenXRMetaEnvironmentDepthExtension.is_environment_depth_supported():
-		print("EVDEPTH")
-		OpenXRMetaEnvironmentDepthExtension.start_environment_depth()
-
 	return true
 
 func switch_to_vr() -> bool:
@@ -214,6 +203,7 @@ func load_spatial_anchors_from_file() -> void:
 		car_node.scale = Vector3(s[0], s[1], s[2])
 		var r = anchor_data[anchor]["rotation"]
 		car_node.rotation = Vector3(r[0], r[1], r[2])
+		$XROrigin3D.connect_car()
 		
 func save_spatial_anchors_to_file() -> void:
 	var file := FileAccess.open(SPATIAL_ANCHORS_FILE, FileAccess.WRITE)
@@ -247,5 +237,5 @@ func _on_xr_origin_3d_save_anchors() -> void:
 	save_spatial_anchors_to_file()
 
 
-func _openxr_fb_spatial_anchor_tracked(anchor_node: Object, spatial_entity: Object, is_new: bool) -> void:
-	pass # Replace with function body.
+#func _openxr_fb_spatial_anchor_tracked(anchor_node: Object, spatial_entity: Object, is_new: bool) -> void:
+#	pass # Replace with function body.
