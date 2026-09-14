@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://csehjb40gm18m"
+path="res://.godot/imported/Vr Voiceover.wav-3defddeb98daa4367de4b49a6a31d44a.sample"
+
+[deps]
+
+source_file="res://src/sounds/Vr Voiceover.wav"
+dest_files=["res://.godot/imported/Vr Voiceover.wav-3defddeb98daa4367de4b49a6a31d44a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

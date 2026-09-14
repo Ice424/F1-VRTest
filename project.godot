@@ -12,7 +12,7 @@ config_version=5
 
 config/name="F1-VRTest"
 run/main_scene="uid://1qgvbsiqhqpv"
-config/features=PackedStringArray("4.6", "Forward Plus")
+config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [physics]
@@ -91,3 +91,4 @@ openxr/extensions/meta/color_space/starting_color_space=3
 openxr/extensions/meta/environment_depth=true
 openxr/extensions/meta/render_model=true
 openxr/extensions/meta/anchor_api=true
+openxr/extensions/meta/anchor_sharing=true

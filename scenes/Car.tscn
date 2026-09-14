@@ -1,13 +1,140 @@
 [gd_scene format=3 uid="uid://c1jerq018fm0h"]
 
-[ext_resource type="PackedScene" uid="uid://cggrjy2tkr32q" path="res://src/f_1_car.res" id="1_7u4s5"]
-[ext_resource type="Script" uid="uid://blgnpwx3tflys" path="res://scenes/car.gd" id="1_ys5ts"]
+[ext_resource type="Script" uid="uid://d2hhhlmiw5skl" path="res://scripts/XR.gd" id="1_fbyd5"]
+[ext_resource type="Script" uid="uid://bouw1et1hssro" path="res://scripts/car_manager.gd" id="2_t6kce"]
+[ext_resource type="Script" uid="uid://b1ibo7uygn3xi" path="res://scripts/pointer.gd" id="3_vaoqk"]
+[ext_resource type="Shader" uid="uid://ofmc3bd864jq" path="res://outline.gdshader" id="4_v7lie"]
 
-[node name="SpatialAnchor" type="Node3D" unique_id=366466929]
-script = ExtResource("1_ys5ts")
+[sub_resource type="Environment" id="Environment_noarx"]
+ambient_light_source = 3
+ambient_light_color = Color(0.96588725, 0.9638122, 0.75243783, 1)
+ambient_light_sky_contribution = 0.3
+ambient_light_energy = 0.1
 
-[node name="f1car" parent="." unique_id=1020796039 instance=ExtResource("1_7u4s5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09448877)
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_a0tk4"]
 
-[node name="Sprite3D" type="Sprite3D" parent="." unique_id=267947804]
-billboard = 2
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a0tk4"]
+transparency = 1
+albedo_color = Color(0, 1, 1, 0.49019608)
+
+[sub_resource type="SphereMesh" id="SphereMesh_r3fl7"]
+material = SubResource("StandardMaterial3D_a0tk4")
+radius = 0.01
+height = 0.02
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_r3fl7"]
+radius = 0.1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_a0tk4"]
+height = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r3fl7"]
+render_priority = 0
+shader = ExtResource("4_v7lie")
+shader_parameter/color = Color(0, 0, 0, 0)
+shader_parameter/size = 1.05
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jka67"]
+next_pass = SubResource("ShaderMaterial_r3fl7")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_a202f"]
+material = SubResource("StandardMaterial3D_jka67")
+height = 1.0
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_noarx"]
+
+[node name="_*-" type="Node3D" unique_id=1562350351]
+script = ExtResource("1_fbyd5")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1162480994]
+transform = Transform3D(-0.8660254, -0.43301278, 0.24999999, 0.35661918, -0.18446785, 0.9158572, -0.3504609, 0.8823104, 0.31417447, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=745072857]
+environment = SubResource("Environment_noarx")
+camera_attributes = SubResource("CameraAttributesPractical_a0tk4")
+
+[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=1168118663]
+script = ExtResource("2_t6kce")
+
+[node name="OpenXRFbSpatialAnchorManager" type="OpenXRFbSpatialAnchorManager" parent="XROrigin3D" unique_id=143799181]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=2053935631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="LeftCont" type="XRController3D" parent="XROrigin3D" unique_id=756889135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1, -0.5)
+tracker = &"left_hand"
+pose = &"grip"
+
+[node name="RayCast3D" type="RayCast3D" parent="XROrigin3D/LeftCont" unique_id=1649313840]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0)
+target_position = Vector3(0, -1000, 0)
+collide_with_areas = true
+script = ExtResource("3_vaoqk")
+
+[node name="point" type="MeshInstance3D" parent="XROrigin3D/LeftCont/RayCast3D" unique_id=1537768626]
+mesh = SubResource("SphereMesh_r3fl7")
+
+[node name="AnimatableBody3D" type="AnimatableBody3D" parent="XROrigin3D/LeftCont" unique_id=224167758]
+sync_to_physics = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="XROrigin3D/LeftCont/AnimatableBody3D" unique_id=1857714961]
+shape = SubResource("SphereShape3D_r3fl7")
+
+[node name="OpenXRFbRenderModel" type="OpenXRFbRenderModel" parent="XROrigin3D/LeftCont/AnimatableBody3D" unique_id=388828354]
+
+[node name="Label3D" type="Label3D" parent="XROrigin3D/LeftCont" unique_id=931881841]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.12, -0.18)
+pixel_size = 0.001
+text = "Trigger on either contoller 
+to place car"
+
+[node name="RightCont" type="XRController3D" parent="XROrigin3D" unique_id=307945989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, -0.5)
+tracker = &"right_hand"
+pose = &"grip"
+
+[node name="RayCast3D" type="RayCast3D" parent="XROrigin3D/RightCont" unique_id=72313428]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0, 0)
+target_position = Vector3(0, -1000, 0)
+collide_with_areas = true
+script = ExtResource("3_vaoqk")
+
+[node name="point" type="MeshInstance3D" parent="XROrigin3D/RightCont/RayCast3D" unique_id=1173023350]
+mesh = SubResource("SphereMesh_r3fl7")
+
+[node name="AnimatableBody3D" type="AnimatableBody3D" parent="XROrigin3D/RightCont" unique_id=1063401513]
+sync_to_physics = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="XROrigin3D/RightCont/AnimatableBody3D" unique_id=1308944221]
+shape = SubResource("SphereShape3D_r3fl7")
+
+[node name="OpenXRFbRenderModel" type="OpenXRFbRenderModel" parent="XROrigin3D/RightCont/AnimatableBody3D" unique_id=41005537]
+render_model_type = 1
+
+[node name="SelectionTest" type="StaticBody3D" parent="." unique_id=1544491959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43937528, -2.7849133)
+visible = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SelectionTest" unique_id=2005772874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+shape = SubResource("CylinderShape3D_a0tk4")
+
+[node name="Test" type="MeshInstance3D" parent="SelectionTest" unique_id=1224802826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065131664, 0)
+mesh = SubResource("CylinderMesh_a202f")
+
+[node name="Floor" type="Area3D" parent="." unique_id=1621239370]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1338826018]
+shape = SubResource("WorldBoundaryShape3D_noarx")
+
+[connection signal="save_anchors" from="XROrigin3D" to="." method="_on_xr_origin_3d_save_anchors"]
+[connection signal="openxr_fb_spatial_anchor_tracked" from="XROrigin3D/OpenXRFbSpatialAnchorManager" to="." method="_openxr_fb_spatial_anchor_tracked"]
+[connection signal="openxr_fb_spatial_anchor_untracked" from="XROrigin3D/OpenXRFbSpatialAnchorManager" to="." method="_on_spatial_anchor_untracked"]
+[connection signal="button_pressed" from="XROrigin3D/LeftCont" to="XROrigin3D" method="_on_left_cont_button_pressed"]
+[connection signal="input_vector2_changed" from="XROrigin3D/LeftCont" to="XROrigin3D" method="_on_left_cont_input_vector_2_changed"]
+[connection signal="button_pressed" from="XROrigin3D/RightCont" to="XROrigin3D" method="_on_right_cont_button_pressed"]
+[connection signal="input_float_changed" from="XROrigin3D/RightCont" to="XROrigin3D" method="_on_right_cont_input_float_changed"]
+[connection signal="input_vector2_changed" from="XROrigin3D/RightCont" to="XROrigin3D" method="_on_right_cont_input_vector_2_changed"]
